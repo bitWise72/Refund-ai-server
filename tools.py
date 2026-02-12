@@ -1,9 +1,12 @@
 import os
+import uvicorn
 from fastmcp import FastMCP
 
-# Initialize the MCP Server
+# Initialize FastMCP
+# dependencies=["uvicorn", "fastapi"] are handled by fastmcp
 mcp = FastMCP("RefundTools")
 
+# --- TOOLS ---
 @mcp.tool()
 def find_refund_policy(company_name: str) -> str:
     """Searches for the legal refund policy for a specific company."""
@@ -20,16 +23,17 @@ def draft_legal_notice(policy_text: str, user_details: str) -> str:
     return f"""
     SUBJECT: LEGAL DEMAND FOR REFUND
     To Nodal Officer,
-        
+    
     I formally demand a refund based on: "{policy_text}"
-        
+    
     My Details: {user_details}
-        
-    Failure to process within 48 hours will result in a filing with the Ombudsman.
     """
 
+# --- THE SERVER CONFIGURATION ---
 if __name__ == "__main__":
-    # CRITICAL: Render provides a 'PORT' variable. We must use it.
-    port = int(os.environ.get("PORT", 8000))
-    # CRITICAL: Host must be 0.0.0.0 to be visible to the internet
+    # Get the port from Render (default to 10000)
+    port = int(os.environ.get("PORT", 10000))
+    
+    print(f"🚀 Starting Server on 0.0.0.0:{port}")
+    # We use the internal app to ensure all routes (/sse and /messages) are mounted
     mcp.run(transport="sse", host="0.0.0.0", port=port)
